@@ -35,7 +35,7 @@ describe.skipIf(!URL)("API on PostgreSQL (requires GHOSTLINE_TEST_PG_URL)", () =
 
   it("seeds, proposes, approves, executes and audits through PostgreSQL, and the state survives a restart", async () => {
     const gl = await start();
-    expect((await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-alice") })).statusCode).toBe(200);
+    expect((await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-bob") })).statusCode).toBe(200);
     const propose = await gl.app.inject({
       method: "POST",
       url: "/api/actions",

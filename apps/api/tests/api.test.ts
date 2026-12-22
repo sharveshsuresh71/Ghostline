@@ -30,7 +30,7 @@ afterEach(async () => {
 
 async function seeded() {
   const gl = await start();
-  const res = await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-alice") });
+  const res = await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-bob") });
   expect(res.statusCode).toBe(200);
   return gl;
 }
@@ -321,7 +321,7 @@ describe("restart persistence", () => {
   it("findings, actions, audit, synthetic source state and settings survive a restart", async () => {
     const dir = newDir();
     let gl = await start(dir);
-    await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-alice") });
+    await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-bob") });
     const { action } = (
       await gl.app.inject({
         method: "POST",
@@ -508,5 +508,35 @@ describe("security regressions", () => {
       payload: { findingId: "x", operation: "ADD_EVIDENCE_COMMENT", target: { issueId: "i", issueKey: "A-1", projectKey: "A" } },
     });
     expect(res.body).not.toMatch(/at .*\.(ts|js):\d+|node_modules|\/home\//);
+  });
+});
+
+describe("demo seed authorization regression", () => {
+  // Seeding writes findings, relationships and an audit event. Only approvers may do it, as for reset and mutate.
+  it("refuses seeding for viewer, proposer and executor identities and writes nothing", async () => {
+    const gl = await start();
+    for (const user of ["demo-carol", "demo-alice", "demo-dave"]) {
+      const res = await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as(user) });
+      expect(res.statusCode, user).toBe(403);
+      expect(res.json().error, user).toBe("FORBIDDEN");
+    }
+    const findings = (await gl.app.inject({ method: "GET", url: "/api/findings", headers: as("demo-bob") })).json();
+    expect(findings.total).toBe(0);
+    const audit = (await gl.app.inject({ method: "GET", url: "/api/audit", headers: as("demo-bob") })).json();
+    expect(JSON.stringify(audit.items)).not.toContain("DEMO_SEED");
+  });
+
+  it("refuses seeding without any identity", async () => {
+    const gl = await start();
+    const res = await gl.app.inject({ method: "POST", url: "/api/demo/seed" });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("allows an approver to seed the synthetic dataset", async () => {
+    const gl = await start();
+    const res = await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-bob") });
+    expect(res.statusCode).toBe(200);
+    const findings = (await gl.app.inject({ method: "GET", url: "/api/findings", headers: as("demo-bob") })).json();
+    expect(findings.total).toBeGreaterThan(0);
   });
 });

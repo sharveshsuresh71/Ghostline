@@ -508,6 +508,7 @@ function buildRoutes(app: FastifyInstance, c: Ctx): GhostlineApp {
 
   app.post("/api/demo/seed", async (req, reply) => {
     if (c.env === "production") return reply.code(404).send({ error: "NOT_FOUND", message: "Not available" });
+    if (!hasAnyRole(req, ["approver"])) return forbid(reply, "Only approvers can seed the synthetic demo");
     try {
       const result = await c.seed();
       return { seeded: result, dataset: "SYNTHETIC" };

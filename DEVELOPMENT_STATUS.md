@@ -450,3 +450,23 @@ Remaining limitations (unchanged; none is resolved):
 5. Windows runtime is not verified.
 6. The Forge app has no approval or execution workflow.
 7. Detector settings persist in a JSON file, not the migrated database.
+
+## Authorization and health-check pass (2026-12-22)
+
+Defects found and fixed in this pass:
+
+1. Authorization: `POST /api/demo/seed` had no role check. Any development identity, including the viewer, could write findings, relationships and an audit event. It now requires the approver role, as `reset` and `mutate` already did. Regression tests were written first and failed on the old code (viewer received 200). The API docs table was corrected. Existing tests that seeded as a proposer now seed as an approver; the production-mode test keeps its original identity.
+2. Health check: the Dockerfile ran an inline `node -e` expression with nested quoting in shell form, and only checked the HTTP status. The probe now lives in `apps/api/src/health-probe.ts` and `dist/healthcheck.js`. The Dockerfile uses exec form (`CMD ["node", "dist/healthcheck.js"]`) and the probe requires `status: "ok"`. The old inline string did run under `dash` when tested directly, so this was a robustness fix, not a reproduced failure.
+
+New tests: 3 seed-authorization regression tests and 4 health-probe tests.
+
+Verification (run in a clean extraction of the release ZIP):
+
+- `pnpm install --frozen-lockfile`, `pnpm run build`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run format`: all exit 0.
+- `pnpm run test` without PostgreSQL: 339 passed, 11 skipped (10 storage, 1 API PostgreSQL tests).
+- `pnpm run test` with `GHOSTLINE_TEST_PG_URL` against PostgreSQL 16.16: 350 passed, 0 skipped.
+- Playwright (Chromium, pre-installed binary via `PLAYWRIGHT_CHROMIUM_PATH`): 11 of 11 passed.
+- HTTP demo workflow (`scripts/http-demo-workflow.mjs`), development mode, fresh data directory: phase 1 19 of 19, restart, phase 2 8 of 8.
+- Health: `/api/health` returned `{"status":"ok","dataset":"SYNTHETIC","env":"production"}` in production mode; `dist/healthcheck.js` exited 0 when healthy, 1 when the API was stopped, and 0 again after restart.
+
+Not verified in this pass: Docker image build and container health (no Docker daemon in this environment), Windows, GitHub Actions, Forge (`forge lint`, deploy, install), live Atlassian Jira and Confluence. Production authentication is still not implemented.
