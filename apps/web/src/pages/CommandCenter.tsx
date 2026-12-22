@@ -120,7 +120,7 @@ export function CommandCenter() {
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold text-slate-950 ${SEVERITY_STYLE[f.severity] ?? "bg-slate-600"}`}
+                    className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold text-slate-100 ${SEVERITY_STYLE[f.severity] ?? "bg-slate-600"}`}
                   >
                     {f.severity}
                   </span>

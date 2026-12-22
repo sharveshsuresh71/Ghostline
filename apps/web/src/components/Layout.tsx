@@ -22,14 +22,14 @@ export function Layout() {
       >
         SYNTHETIC DEMO DATA · no Atlassian site is connected · actions execute only in this local demo
       </div>
-      <header className="border-b border-slate-800 bg-slate-950/90 px-4 py-3">
+      <header className="border-b border-slate-800 bg-slate-900 px-4 py-3">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
             <span className="font-semibold tracking-wide text-slate-100">GHOSTLINE</span>
             <span className="text-xs text-slate-500">organizational intelligence</span>
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-400">
+          <label className="flex items-center gap-2 text-xs text-slate-500">
             Development identity
             <select
               aria-label="Development identity"
@@ -39,7 +39,7 @@ export function Layout() {
                 setUser(e.target.value);
                 window.location.reload();
               }}
-              className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200"
+              className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
             >
               {DEV_USERS.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -56,7 +56,9 @@ export function Layout() {
               to={n.to}
               end={n.to === "/"}
               className={({ isActive }) =>
-                `whitespace-nowrap rounded-md px-3 py-1.5 text-sm ${isActive ? "bg-slate-800 text-white" : "text-slate-400 hover:text-slate-200"}`
+                `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                  isActive ? "bg-slate-100 text-slate-950" : "text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                }`
               }
             >
               {n.label}
@@ -64,7 +66,7 @@ export function Layout() {
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="mx-auto max-w-7xl animate-rise px-4 py-6">
         <Outlet />
       </main>
     </div>

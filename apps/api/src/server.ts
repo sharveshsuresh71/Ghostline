@@ -3,7 +3,8 @@ import { buildApp } from "./app.js";
 import { loadAppOptions } from "./config.js";
 
 const port = Number(process.env["PORT"] ?? 4000);
-const host = process.env["HOST"] ?? "127.0.0.1";
+// Bind to all interfaces by default so hosts like Render can reach the server. Set HOST to override.
+const host = process.env["HOST"] ?? "0.0.0.0";
 const dataDir = process.env["GHOSTLINE_DATA_DIR"] ?? "./data";
 
 // A fresh checkout has no data directory yet. Create it so the first start does not fail.
