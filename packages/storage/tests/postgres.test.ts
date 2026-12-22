@@ -57,7 +57,7 @@ describe.skipIf(!URL)("PostgreSQL storage (requires GHOSTLINE_TEST_PG_URL)", () 
   it("migrates a fresh schema to the latest version, and a second run is a no-op", async () => {
     const c = open();
     const first = await runMigrations(c);
-    expect(first.applied).toEqual([1]);
+    expect(first.applied).toEqual([1, 2]);
     const second = await runMigrations(c);
     expect(second.applied).toEqual([]);
     const tables = (
@@ -73,7 +73,7 @@ describe.skipIf(!URL)("PostgreSQL storage (requires GHOSTLINE_TEST_PG_URL)", () 
     const bad: Migration[] = [
       ...MIGRATIONS,
       {
-        version: 2,
+        version: 3,
         name: "broken",
         up: { postgres: ["CREATE TABLE should_not_exist (id TEXT)", "THIS IS NOT SQL"], sqlite: [], mysql: [] },
       },
@@ -83,7 +83,7 @@ describe.skipIf(!URL)("PostgreSQL storage (requires GHOSTLINE_TEST_PG_URL)", () 
       "SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'should_not_exist'",
     );
     expect(leftover).toHaveLength(0);
-    expect(await new SqlRepository(c).schemaVersion()).toBe(1);
+    expect(await new SqlRepository(c).schemaVersion()).toBe(2);
   });
 
   it("findings, evidence and relationships are isolated by workspace", async () => {

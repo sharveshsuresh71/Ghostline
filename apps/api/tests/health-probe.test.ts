@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildApp } from "../src/app.js";
 import { probe } from "../src/health-probe.js";
+import { makeIssuer } from "./support.js";
 
 async function listenOn(server: Server): Promise<number> {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
@@ -13,7 +14,11 @@ async function listenOn(server: Server): Promise<number> {
 
 describe("container health probe", () => {
   it("reports healthy for the real API in production mode", async () => {
-    const gl = await buildApp({ dbPath: join(mkdtempSync(join(tmpdir(), "gl-hp-")), "gl.sqlite"), env: "production" });
+    const gl = await buildApp({
+      dbPath: join(mkdtempSync(join(tmpdir(), "gl-hp-")), "gl.sqlite"),
+      env: "production",
+      oidc: (await makeIssuer()).oidc,
+    });
     try {
       await gl.app.listen({ port: 0, host: "127.0.0.1" });
       const port = (gl.app.server.address() as { port: number }).port;

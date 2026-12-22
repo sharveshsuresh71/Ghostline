@@ -254,7 +254,7 @@ describe("persistence across restarts", () => {
     await first.close();
     open.length = 0;
     const second = await openRepo(path);
-    expect(await second.schemaVersion()).toBe(1);
+    expect(await second.schemaVersion()).toBe(2);
     expect((await second.migrate()).applied).toEqual([]);
   });
 });

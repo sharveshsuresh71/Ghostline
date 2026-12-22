@@ -470,3 +470,22 @@ Verification (run in a clean extraction of the release ZIP):
 - Health: `/api/health` returned `{"status":"ok","dataset":"SYNTHETIC","env":"production"}` in production mode; `dist/healthcheck.js` exited 0 when healthy, 1 when the API was stopped, and 0 again after restart.
 
 Not verified in this pass: Docker image build and container health (no Docker daemon in this environment), Windows, GitHub Actions, Forge (`forge lint`, deploy, install), live Atlassian Jira and Confluence. Production authentication is still not implemented.
+
+## Production-readiness status (candidate)
+
+Verified locally (this environment, Linux, Node 22, PostgreSQL 16.16): build, typecheck, lint, format, unit and integration tests (identity 63, Atlassian 17, PostgreSQL auth 2), Playwright e2e, development HTTP demo with restart, public-demo smoke, fail-closed production start.
+
+| Requirement                                  | Status                                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Production sign-in                           | Verifier implemented and tested locally. Live provider not verified. Web sign-in UI not built.                 |
+| Workspace isolation and RBAC                 | Implemented and tested; membership checked per request.                                                        |
+| Every API route protected                    | Implemented; route matrix test.                                                                                |
+| Atlassian OAuth                              | Implemented and tested against a local fake; live not verified.                                                |
+| Token storage, refresh, revocation, callback | Encrypted at rest, rotation, local revocation; live Atlassian not verified. Remote revocation not implemented. |
+| CORS, rate limit, session handling           | Implemented and tested.                                                                                        |
+| PostgreSQL migrations and persistence        | Versions 1 and 2 tested on local PostgreSQL; restart persistence tested. Production database not verified.     |
+| Windows deployment                           | Not verified; no Windows environment.                                                                          |
+| Forge tested independently                   | Unit tests (8) pass; lint/deploy need Atlassian login, not performed.                                          |
+| Public synthetic demo                        | Implemented; smoke-tested; read-only; no Jira writes.                                                          |
+
+Open work: web sign-in and token handling; live Jira/Confluence reads through stored tokens; remote Atlassian token revocation; Clerk `azp` live check; multi-tenant data ingestion.

@@ -269,8 +269,82 @@ const V1_POSTGRES: readonly string[] = [
   "CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit_events FOR EACH ROW EXECUTE FUNCTION audit_events_append_only()",
   "CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit_events FOR EACH ROW EXECUTE FUNCTION audit_events_append_only()",
 ];
+/** v2: identity memberships, single-use OAuth state, and encrypted OAuth connection records. */
+const V2_SQLITE: readonly string[] = [
+  `CREATE TABLE memberships (
+     workspace_id TEXT NOT NULL REFERENCES workspaces(id),
+     user_id TEXT NOT NULL,
+     role TEXT NOT NULL CHECK (role IN ('viewer','proposer','approver','executor','admin')),
+     created_at BIGINT NOT NULL,
+     PRIMARY KEY (workspace_id, user_id)
+   )`,
+  `CREATE TABLE oauth_states (
+     state TEXT PRIMARY KEY,
+     workspace_id TEXT NOT NULL REFERENCES workspaces(id),
+     user_id TEXT NOT NULL,
+     code_verifier TEXT NOT NULL,
+     redirect_uri TEXT NOT NULL,
+     created_at BIGINT NOT NULL,
+     expires_at BIGINT NOT NULL
+   )`,
+  `CREATE TABLE oauth_connections (
+     id TEXT PRIMARY KEY,
+     workspace_id TEXT NOT NULL REFERENCES workspaces(id),
+     provider TEXT NOT NULL,
+     cloud_id TEXT NOT NULL,
+     site_url TEXT NOT NULL,
+     access_token_enc TEXT,
+     refresh_token_enc TEXT,
+     access_expires_at BIGINT,
+     scopes TEXT NOT NULL,
+     connected_by TEXT NOT NULL,
+     created_at BIGINT NOT NULL,
+     updated_at BIGINT NOT NULL,
+     revoked_at BIGINT,
+     UNIQUE (workspace_id, provider, cloud_id)
+   )`,
+];
+
+const V2_POSTGRES: readonly string[] = V2_SQLITE;
+
+const V2_MYSQL: readonly string[] = [
+  `CREATE TABLE memberships (
+     workspace_id VARCHAR(255) NOT NULL,
+     user_id VARCHAR(255) NOT NULL,
+     role VARCHAR(32) NOT NULL,
+     created_at BIGINT NOT NULL,
+     PRIMARY KEY (workspace_id, user_id)
+   )`,
+  `CREATE TABLE oauth_states (
+     state VARCHAR(255) PRIMARY KEY,
+     workspace_id VARCHAR(255) NOT NULL,
+     user_id VARCHAR(255) NOT NULL,
+     code_verifier VARCHAR(255) NOT NULL,
+     redirect_uri TEXT NOT NULL,
+     created_at BIGINT NOT NULL,
+     expires_at BIGINT NOT NULL
+   )`,
+  `CREATE TABLE oauth_connections (
+     id VARCHAR(255) PRIMARY KEY,
+     workspace_id VARCHAR(255) NOT NULL,
+     provider VARCHAR(64) NOT NULL,
+     cloud_id VARCHAR(255) NOT NULL,
+     site_url TEXT NOT NULL,
+     access_token_enc TEXT,
+     refresh_token_enc TEXT,
+     access_expires_at BIGINT,
+     scopes TEXT NOT NULL,
+     connected_by VARCHAR(255) NOT NULL,
+     created_at BIGINT NOT NULL,
+     updated_at BIGINT NOT NULL,
+     revoked_at BIGINT,
+     UNIQUE KEY oauth_connections_unique (workspace_id, provider, cloud_id)
+   )`,
+];
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: "initial_schema", up: { sqlite: V1_SQLITE, mysql: V1_MYSQL, postgres: V1_POSTGRES } },
+  { version: 2, name: "identity_and_oauth", up: { sqlite: V2_SQLITE, mysql: V2_MYSQL, postgres: V2_POSTGRES } },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;

@@ -24,7 +24,7 @@ describe("versioned migrations", () => {
   it("a fresh database is migrated to the latest version", async () => {
     const c = client();
     const report = await runMigrations(c);
-    expect(report).toEqual({ fromVersion: 0, toVersion: LATEST_SCHEMA_VERSION, applied: [1] });
+    expect(report).toEqual({ fromVersion: 0, toVersion: LATEST_SCHEMA_VERSION, applied: [1, 2] });
     const tables = (await c.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table'")).map((t) => t.name);
     for (const t of ["workspaces", "findings", "evidence", "relationships", "actions", "audit_events", "schema_migrations"]) {
       expect(tables).toContain(t);
@@ -45,7 +45,7 @@ describe("versioned migrations", () => {
     const broken: Migration[] = [
       ...MIGRATIONS,
       {
-        version: 2,
+        version: 3,
         name: "broken",
         up: {
           sqlite: ["CREATE TABLE should_not_exist (id TEXT)", "THIS IS NOT SQL"],
@@ -55,7 +55,7 @@ describe("versioned migrations", () => {
       },
     ];
     await expect(runMigrations(c, broken)).rejects.toMatchObject({ code: "MIGRATION_FAILED" });
-    expect(await new SqlRepository(c).schemaVersion()).toBe(1);
+    expect(await new SqlRepository(c).schemaVersion()).toBe(2);
     const tables = await c.query<{ name: string }>("SELECT name FROM sqlite_master WHERE name='should_not_exist'");
     expect(tables).toHaveLength(0);
   });
@@ -69,7 +69,7 @@ describe("versioned migrations", () => {
     const next: Migration[] = [
       ...MIGRATIONS,
       {
-        version: 2,
+        version: 3,
         name: "add_note",
         up: {
           sqlite: ["ALTER TABLE workspaces ADD COLUMN note TEXT"],
@@ -79,7 +79,7 @@ describe("versioned migrations", () => {
       },
     ];
     const report = await runMigrations(client(path), next);
-    expect(report).toEqual({ fromVersion: 1, toVersion: 2, applied: [2] });
+    expect(report).toEqual({ fromVersion: 2, toVersion: 3, applied: [3] });
   });
 
   it("refuses a database whose schema is newer than this build", async () => {

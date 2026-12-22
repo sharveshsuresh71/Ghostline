@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { accessToken, authMode } from "./auth";
 
 export class ApiError extends Error {
   constructor(
@@ -25,8 +26,20 @@ export function currentUser(): string {
 }
 
 /** Fetches and validates a JSON response. Shape mismatches fail loudly instead of rendering partial data. */
+/** Headers for every API call. Bearer token in oidc mode; the demo header only in dev mode. */
+export function requestHeaders(workspaceId = "ws-demo"): Record<string, string> {
+  const headers: Record<string, string> = { accept: "application/json", "x-ghostline-workspace": workspaceId };
+  if (authMode() === "oidc") {
+    const token = accessToken();
+    if (token) headers["authorization"] = `Bearer ${token}`;
+  } else {
+    headers["x-ghostline-user"] = currentUser();
+  }
+  return headers;
+}
+
 export async function apiGet<T extends z.ZodTypeAny>(path: string, schema: T): Promise<z.infer<T>> {
-  const res = await fetch(path, { headers: { "x-ghostline-user": currentUser(), accept: "application/json" } });
+  const res = await fetch(path, { headers: requestHeaders() });
   const body: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = z.object({ error: z.string().optional(), message: z.string().optional() }).safeParse(body);

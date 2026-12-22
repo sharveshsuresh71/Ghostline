@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildApp, type GhostlineApp } from "../src/app.js";
+import { makeIssuer } from "./support.js";
 
 const dirs: string[] = [];
 const apps: GhostlineApp[] = [];
@@ -238,7 +239,9 @@ describe("authentication and authorization", () => {
   });
 
   it("production mode disables development identity entirely", async () => {
-    const gl = await start(newDir(), "production");
+    // Production requires a sign-in configuration, so a test issuer is supplied here.
+    const gl = await buildApp({ dbPath: join(newDir(), "gl.sqlite"), env: "production", oidc: (await makeIssuer()).oidc });
+    apps.push(gl);
     expect((await gl.app.inject({ method: "GET", url: "/api/overview", headers: as("demo-alice") })).statusCode).toBe(401);
     expect((await gl.app.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
     expect((await gl.app.inject({ method: "POST", url: "/api/demo/seed", headers: as("demo-alice") })).statusCode).toBe(401);

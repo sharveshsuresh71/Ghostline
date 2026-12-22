@@ -5,3 +5,4 @@ export * from "./repository.js";
 export * from "./sqlite-client.js";
 export * from "./forge-sql-client.js";
 export * from "./postgres-client.js";
+export * from "./auth-store.js";
