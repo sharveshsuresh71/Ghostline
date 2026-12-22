@@ -22,8 +22,9 @@ export function Layout() {
       >
         SYNTHETIC DEMO DATA · no Atlassian site is connected · actions execute only in this local demo
       </div>
-      <header className="border-b border-slate-800 bg-slate-900 px-4 py-4">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+      <header className="px-4">
+        <div className="site-header">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="live-dot" aria-hidden="true" />
             <span className="text-[17px] font-semibold tracking-tight text-slate-100">GHOSTLINE</span>
@@ -65,6 +66,7 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8">
         <Outlet />

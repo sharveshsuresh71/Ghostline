@@ -100,3 +100,91 @@ h1 {
     transform: none;
   }
 }
+
+/* ---------- Site-wide redesign layer (prompt: calm editorial bento) ---------- */
+
+/* Header: a floating card instead of a full-width slab. */
+.site-header {
+  margin: 20px auto 0;
+  max-width: 80rem;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: #f5f3ef;
+  box-shadow: 0 1px 2px rgba(30, 28, 26, 0.04), 0 12px 32px -18px rgba(30, 28, 26, 0.18);
+  padding: 14px 16px;
+}
+
+/* Form controls: visibly separated from the page, orange focus ring. */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background: #fbfaf8;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 10px;
+  color: #1e1c1a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #ee6a1f !important;
+  box-shadow: 0 0 0 3px rgba(238, 106, 31, 0.18);
+}
+select option {
+  background: #fbfaf8;
+  color: #1e1c1a;
+}
+
+/* Buttons: one orange accent, pill shape, clear hover and disabled states. */
+button {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+.bg-sky-600 {
+  background-color: #ee6a1f !important;
+}
+.hover\:bg-sky-700:hover {
+  background-color: #c85010 !important;
+}
+.rounded-full.border-slate-700 {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: #fbfaf8;
+}
+
+/* Tables: quieter rules, roomier rows, soft row hover. */
+table thead th {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+tbody tr:hover {
+  background-color: rgba(233, 230, 225, 0.55);
+}
+table td,
+table th {
+  vertical-align: middle;
+}
+
+/* Links read as links, not as loud sky text. */
+a.text-sky-300 {
+  color: #b9500e;
+}
+a.text-sky-300:hover {
+  color: #7f3308;
+}
+
+/* Typography rhythm for page titles. */
+h1.text-2xl {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 520;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, tbody tr, input, select, textarea { transition: none !important; }
+}
