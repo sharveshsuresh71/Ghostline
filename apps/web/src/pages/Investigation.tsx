@@ -15,7 +15,7 @@ import { Empty, ErrorState, Loading } from "../components/States";
 import { safeHref } from "../lib/security";
 
 async function setStatus(id: string, status: string): Promise<void> {
-  const res = await fetch(`/api/findings/${encodeURIComponent(id)}/status`, {
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? ""}/api/findings/${encodeURIComponent(id)}/status`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-ghostline-user": localStorage.getItem("ghostline.user") ?? "demo-alice" },
     body: JSON.stringify({ status }),

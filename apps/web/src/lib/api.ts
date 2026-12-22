@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { accessToken, authMode } from "./auth";
 
+/** Empty in local dev (Vite proxy / same origin). Set VITE_API_BASE_URL to the API host when the UI is hosted elsewhere. */
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "").replace(/\/$/, "");
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -39,7 +42,7 @@ export function requestHeaders(workspaceId = "ws-demo"): Record<string, string> 
 }
 
 export async function apiGet<T extends z.ZodTypeAny>(path: string, schema: T): Promise<z.infer<T>> {
-  const res = await fetch(path, { headers: requestHeaders() });
+  const res = await fetch(`${API_BASE}${path}`, { headers: requestHeaders() });
   const body: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = z.object({ error: z.string().optional(), message: z.string().optional() }).safeParse(body);
@@ -216,7 +219,7 @@ export async function apiSend<T extends z.ZodTypeAny>(method: "POST" | "PUT", pa
   // Only declare a JSON body when there is one. An empty body with a JSON content type is rejected by the API.
   const headers: Record<string, string> = { accept: "application/json", "x-ghostline-user": currentUser() };
   if (body !== undefined) headers["content-type"] = "application/json";
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
