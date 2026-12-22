@@ -1,0 +1,51 @@
+# Local development stack. Every published port is bound to 127.0.0.1. PostgreSQL is not published at all.
+# Start with: docker compose up --build
+name: ghostline
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ghostline
+      POSTGRES_USER: ghostline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ghostline-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghostline -d ghostline"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GHOSTLINE_ENV: ${GHOSTLINE_ENV:-development}
+      GHOSTLINE_DATABASE_URL: postgres://ghostline:${POSTGRES_PASSWORD}@postgres:5432/ghostline
+      GHOSTLINE_DATA_DIR: /data
+    volumes:
+      - ghostline-data:/data
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+
+volumes:
+  ghostline-pgdata:
+  ghostline-data:

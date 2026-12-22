@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+apps/forge/src/frontend/build/
+*.tsbuildinfo
+
+# Local data, databases and test state (never commit)
+data/
+.e2e-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+
+# Test and report output
+apps/web/test-results/
+apps/web/playwright-report/
+coverage/
+
+# Archives and logs
+*.zip
+*.log

@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results
+**/.e2e-data
+**/data
+.git
+.env
+*.zip
+*.sqlite*
