@@ -6,7 +6,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/60 p-6 text-slate-400"
+      className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6 text-slate-400 shadow-card"
     >
       <span className="h-3 w-3 animate-pulse rounded-full bg-sky-500" />
       {label}…
@@ -16,7 +16,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-700 bg-slate-900/40 p-8 text-center">
+    <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900 p-8 text-center shadow-card">
       <p className="font-medium text-slate-300">{title}</p>
       {children && <div className="mt-2 text-sm text-slate-500">{children}</div>}
     </div>

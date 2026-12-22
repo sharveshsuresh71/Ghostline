@@ -22,12 +22,12 @@ export function Layout() {
       >
         SYNTHETIC DEMO DATA · no Atlassian site is connected · actions execute only in this local demo
       </div>
-      <header className="border-b border-slate-800 bg-slate-900 px-4 py-3">
+      <header className="border-b border-slate-800 bg-slate-900 px-4 py-4">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            <span className="font-semibold tracking-wide text-slate-100">GHOSTLINE</span>
-            <span className="text-xs text-slate-500">organizational intelligence</span>
+          <div className="flex items-center gap-3">
+            <span className="live-dot" aria-hidden="true" />
+            <span className="text-[17px] font-semibold tracking-tight text-slate-100">GHOSTLINE</span>
+            <span className="chip">organizational intelligence</span>
           </div>
           <label className="flex items-center gap-2 text-xs text-slate-500">
             Development identity
@@ -39,7 +39,7 @@ export function Layout() {
                 setUser(e.target.value);
                 window.location.reload();
               }}
-              className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
+              className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500/40"
             >
               {DEV_USERS.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -57,7 +57,7 @@ export function Layout() {
               end={n.to === "/"}
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                  isActive ? "bg-slate-100 text-slate-950" : "text-slate-500 hover:bg-slate-800 hover:text-slate-200"
+                  isActive ? "bg-slate-200 text-slate-950 shadow-card" : "text-slate-500 hover:bg-chip hover:text-slate-200"
                 }`
               }
             >
@@ -66,7 +66,7 @@ export function Layout() {
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-7xl animate-rise px-4 py-6">
+      <main className="mx-auto max-w-7xl px-4 py-8">
         <Outlet />
       </main>
     </div>

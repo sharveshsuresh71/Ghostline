@@ -15,7 +15,18 @@ export default {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "sans-serif"],
       },
+      borderRadius: {
+        card: "14px",
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(30,28,26,0.04), 0 10px 28px -14px rgba(30,28,26,0.14)",
+        "card-hover": "0 2px 4px rgba(30,28,26,0.05), 0 18px 36px -14px rgba(30,28,26,0.20)",
+      },
       colors: {
+        // Brand tokens from the Maya Lind bento prompt.
+        chip: "#E9E6E1",
+        live: "#3BC45E",
+        hairline: "rgba(0,0,0,0.07)",
         // Warm neutrals. 950 is the page, 900 the card, 100 the ink, 800 the hairline.
         slate: {
           50: "#161412",
@@ -23,7 +34,7 @@ export default {
           200: "#2A2624",
           300: "#3A3633",
           400: "#57534E",
-          500: "#6E6A65",
+          500: "#77736E",
           600: "#8F8A84",
           700: "#D6D1CA",
           800: "#E2DED8",
