@@ -1,0 +1,23 @@
+# Render blueprint for the GHOSTLINE API (public read-only synthetic demo).
+# Atlassian credentials must NOT be set here: the public demo refuses them.
+services:
+  - type: web
+    name: ghostline-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm run build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: GHOSTLINE_ENV
+        value: production
+      - key: GHOSTLINE_PUBLIC_DEMO
+        value: "1"
+      - key: GHOSTLINE_TRUST_PROXY
+        value: "1"
+      - key: GHOSTLINE_CORS_ORIGINS
+        sync: false   # set to your Vercel URL in the Render dashboard
+      - key: GHOSTLINE_RATE_LIMIT_PER_MINUTE
+        value: "300"
