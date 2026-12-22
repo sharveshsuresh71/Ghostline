@@ -12,10 +12,7 @@ export interface OidcSettings {
 export function oidcSettings(env: Record<string, unknown> = import.meta.env): OidcSettings {
   const issuer = String(env["VITE_OIDC_ISSUER"] ?? "");
   const clientId = String(env["VITE_OIDC_CLIENT_ID"] ?? "");
-  const missing = [
-    ...(issuer ? [] : ["VITE_OIDC_ISSUER"]),
-    ...(clientId ? [] : ["VITE_OIDC_CLIENT_ID"]),
-  ];
+  const missing = [...(issuer ? [] : ["VITE_OIDC_ISSUER"]), ...(clientId ? [] : ["VITE_OIDC_CLIENT_ID"])];
   if (missing.length > 0) return { config: null, missing };
   return {
     config: {

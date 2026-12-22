@@ -99,17 +99,27 @@ export function loadAppOptions(env: NodeJS.ProcessEnv, dataDir: string): AppOpti
   if (env["ATLASSIAN_CLIENT_ID"] || env["ATLASSIAN_CLIENT_SECRET"]) {
     if (publicDemo) throw new ConfigError("Public demo mode must not be configured with Atlassian credentials");
     const key = env["GHOSTLINE_TOKEN_KEY"];
-    if (!env["ATLASSIAN_CLIENT_ID"] || !env["ATLASSIAN_CLIENT_SECRET"] || !env["ATLASSIAN_REDIRECT_URI"] || !key) {
-      throw new ConfigError("ATLASSIAN_CLIENT_ID, ATLASSIAN_CLIENT_SECRET, ATLASSIAN_REDIRECT_URI and GHOSTLINE_TOKEN_KEY must all be set");
+    const missing = [
+      ["ATLASSIAN_CLIENT_ID", env["ATLASSIAN_CLIENT_ID"]],
+      ["ATLASSIAN_CLIENT_SECRET", env["ATLASSIAN_CLIENT_SECRET"]],
+      ["ATLASSIAN_REDIRECT_URI", env["ATLASSIAN_REDIRECT_URI"]],
+      ["GHOSTLINE_TOKEN_KEY", key],
+    ]
+      .filter(([, value]) => !value)
+      .map(([name]) => name);
+    if (missing.length > 0) {
+      throw new ConfigError(
+        `Atlassian sign-in is partly configured. Missing: ${missing.join(", ")}. Set all four, or remove ATLASSIAN_CLIENT_ID and ATLASSIAN_CLIENT_SECRET for the public demo.`,
+      );
     }
     const atlassian: AtlassianConfig = {
-      clientId: env["ATLASSIAN_CLIENT_ID"],
-      clientSecret: env["ATLASSIAN_CLIENT_SECRET"],
+      clientId: env["ATLASSIAN_CLIENT_ID"]!,
+      clientSecret: env["ATLASSIAN_CLIENT_SECRET"]!,
       redirectUri: requireHttps("ATLASSIAN_REDIRECT_URI", env["ATLASSIAN_REDIRECT_URI"]!, false),
       authBase: "https://auth.atlassian.com",
       apiBase: "https://api.atlassian.com",
       scopes: env["ATLASSIAN_SCOPES"] ?? DEFAULT_ATLASSIAN_SCOPES,
-      tokenKey: parseTokenKey(key),
+      tokenKey: parseTokenKey(key!),
     };
     options.atlassian = atlassian;
   }

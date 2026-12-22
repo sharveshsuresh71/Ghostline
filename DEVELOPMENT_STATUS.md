@@ -489,3 +489,9 @@ Verified locally (this environment, Linux, Node 22, PostgreSQL 16.16): build, ty
 | Public synthetic demo                        | Implemented; smoke-tested; read-only; no Jira writes.                                                          |
 
 Open work: web sign-in and token handling; live Jira/Confluence reads through stored tokens; remote Atlassian token revocation; Clerk `azp` live check; multi-tenant data ingestion.
+
+## Frontend status correction (2026-12-22, source checkpoint 3)
+
+The earlier "NOT STARTED" and "not implemented" entries above for the frontend are out of date. The current source contains all eight routes (Command Center, Findings, Finding Investigation, Reality Map with Cytoscape.js, Approvals, Audit, Settings, Detectors) wired to the API, and the Playwright suite in `apps/web/e2e` covers them (11 tests, passed in the recorded run). The only placeholder removed in this pass is the catch-all route, which now shows a plain "Page not found" state instead of "not implemented".
+
+Still open (unchanged): production sign-in UI and live provider verification, live Jira/Confluence reads and writes, remote Atlassian token revocation, Docker runtime, Windows, GitHub Actions, Forge lint/deploy, multi-tenant ingestion. See docs/IMPLEMENTATION_REPORT.md.

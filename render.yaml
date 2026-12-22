@@ -18,6 +18,6 @@ services:
       - key: GHOSTLINE_TRUST_PROXY
         value: "1"
       - key: GHOSTLINE_CORS_ORIGINS
-        sync: false   # set to your Vercel URL in the Render dashboard
+        sync: false # set to your Vercel URL in the Render dashboard
       - key: GHOSTLINE_RATE_LIMIT_PER_MINUTE
         value: "300"

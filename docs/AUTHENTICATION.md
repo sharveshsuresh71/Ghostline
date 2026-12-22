@@ -55,3 +55,9 @@ The Forge app (`apps/forge`) is a separate Atlassian-hosted surface that runs in
 | Docker image and container health | A Docker daemon                                                                                                                  |
 | Production PostgreSQL             | A managed database URL, backup policy, and connection limits                                                                     |
 | Clerk `azp` behavior              | Live token to confirm the claim set                                                                                              |
+
+## Render and Atlassian configuration (troubleshooting)
+
+- The API starts only with a complete Atlassian set: `ATLASSIAN_CLIENT_ID`, `ATLASSIAN_CLIENT_SECRET`, `ATLASSIAN_REDIRECT_URI` and `GHOSTLINE_TOKEN_KEY`. Setting only some of them stops the process and the log lists the missing names.
+- For the public demo on Render, remove `ATLASSIAN_CLIENT_ID` and `ATLASSIAN_CLIENT_SECRET`. The demo refuses Atlassian credentials by design.
+- `{"error":"invalid_client"}` comes from Atlassian's token endpoint, not from GHOSTLINE. It means the client ID or secret does not match a registered Atlassian OAuth app, or the app is for a different client. Copy both values again from the Atlassian developer console into Render, and make sure `ATLASSIAN_REDIRECT_URI` exactly matches a callback URL registered in that app.

@@ -134,15 +134,25 @@ export function CommandCenter() {
   const noFindings = data.findingsTotal === 0;
   return (
     <div className="space-y-8">
+      <section className="hero animate-rise" aria-label="Overview banner">
+        <div className="hero-copy">
+          <p className="hero-kicker">Organizational intelligence</p>
+          <h2 className="hero-title">Find the reality gaps before they slow your release.</h2>
+          <p className="hero-text">
+            GHOSTLINE reads Jira and Confluence evidence, flags risks with their sources, and keeps every action behind an approval.
+          </p>
+          <Link to="/findings" className="hero-cta">
+            View findings
+          </Link>
+        </div>
+      </section>
       <div className="animate-rise">
         <span className="chip mb-4">
           <span className="live-dot !h-[7px] !w-[7px]" aria-hidden="true" />
           Synthetic demo · dataset <span className="font-medium text-amber-300">{data.dataset}</span>
         </span>
         <h1 className="text-[39.5px] font-[520] leading-[46px] text-slate-100">Command Center</h1>
-        <p className="mt-2 max-w-2xl text-[17px] leading-7 text-slate-500">
-          Metrics computed by the API from stored findings and actions.
-        </p>
+        <p className="mt-2 max-w-2xl text-[17px] leading-7 text-slate-500">Metrics computed by the API from stored findings and actions.</p>
       </div>
 
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-4 lg:grid-cols-4">

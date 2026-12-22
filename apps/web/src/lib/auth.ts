@@ -155,14 +155,35 @@ export async function completeSignIn(cfg: OidcClientConfig, search: string): Pro
 }
 
 /** Reads the "sub" claim for display only. The API verifies the signature; the browser never trusts this for access. */
-export function subjectOf(jwt: string): string {
+export function claimOf(jwt: string, name: string): string {
   try {
     const part = jwt.split(".")[1] ?? "";
-    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { sub?: unknown };
-    return typeof json.sub === "string" ? json.sub : "";
+    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+    const value = json[name];
+    return typeof value === "string" || typeof value === "number" ? String(value) : "";
   } catch {
     return "";
   }
+}
+
+export function subjectOf(jwt: string): string {
+  return claimOf(jwt, "sub");
+}
+
+/** True when the build uses Clerk (publishable key present) in sign-in mode. */
+export function clerkEnabled(env: Record<string, unknown> = import.meta.env): boolean {
+  return authMode(env) === "oidc" && String(env["VITE_CLERK_PUBLISHABLE_KEY"] ?? "") !== "";
+}
+
+/** Set by the Clerk bridge, which keeps the session in step with Clerk's short-lived tokens. */
+export function setExternalSession(session: Session | null): void {
+  current = session;
+  emit();
+}
+
+let externalSignOut: (() => void | Promise<void>) | null = null;
+export function setExternalSignOut(fn: (() => void | Promise<void>) | null): void {
+  externalSignOut = fn;
 }
 
 export function signOut(): void {
@@ -170,4 +191,5 @@ export function signOut(): void {
   current = null;
   sessionStorage.removeItem(PENDING_KEY);
   emit();
+  if (externalSignOut) void externalSignOut();
 }

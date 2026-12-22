@@ -35,7 +35,10 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
         {unauthorized ? "Select a development user in the header. Production requires a real identity provider." : message}
       </p>
       {unauthorized && authMode() === "oidc" && (
-        <Link to="/sign-in?reason=unauthorized" className="mt-3 inline-block rounded-md border border-red-800 px-3 py-1 text-sm hover:bg-red-900/40">
+        <Link
+          to="/sign-in?reason=unauthorized"
+          className="mt-3 inline-block rounded-md border border-red-800 px-3 py-1 text-sm hover:bg-red-900/40"
+        >
           Sign in again
         </Link>
       )}

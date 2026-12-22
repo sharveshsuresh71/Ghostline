@@ -1,7 +1,7 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { CommandCenter } from "./pages/CommandCenter";
-import { NotYetBuilt } from "./pages/Placeholder";
+import { NotFound } from "./pages/Placeholder";
 import { Findings } from "./pages/Findings";
 import { Investigation } from "./pages/Investigation";
 import { RealityMap } from "./pages/RealityMap";
@@ -12,12 +12,15 @@ import { Detectors } from "./pages/Detectors";
 import { SignIn } from "./pages/SignIn";
 import { AuthCallback } from "./pages/AuthCallback";
 import { RequireAuth } from "./components/RequireAuth";
+import { ClerkSignInPage, ClerkSignUpPage } from "./pages/ClerkAuthPages";
+import { clerkEnabled } from "./lib/auth";
 
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="sign-in" element={<SignIn />} />
+        <Route path="sign-in/*" element={clerkEnabled() ? <ClerkSignInPage /> : <SignIn />} />
+        <Route path="sign-up/*" element={clerkEnabled() ? <ClerkSignUpPage /> : <Navigate to="/sign-in" replace />} />
         <Route path="auth/callback" element={<AuthCallback />} />
         <Route
           element={
@@ -34,7 +37,7 @@ export function App() {
           <Route path="audit" element={<Audit />} />
           <Route path="settings" element={<Settings />} />
           <Route path="detectors" element={<Detectors />} />
-          <Route path="*" element={<NotYetBuilt name="Not found" />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

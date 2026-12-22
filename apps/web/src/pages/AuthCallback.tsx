@@ -26,13 +26,17 @@ export function AuthCallback() {
         {error ? (
           <>
             <h1 className="text-xl font-semibold text-slate-100">Sign-in did not complete</h1>
-            <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {error}
+            </p>
             <Link to="/sign-in" className="mt-4 inline-block text-sm font-medium text-sky-300 hover:underline">
               Try again
             </Link>
           </>
         ) : (
-          <p role="status" className="text-sm text-slate-500">Completing sign-in…</p>
+          <p role="status" className="text-sm text-slate-500">
+            Completing sign-in…
+          </p>
         )}
       </section>
     </div>
