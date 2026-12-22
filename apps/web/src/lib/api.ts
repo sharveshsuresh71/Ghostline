@@ -30,7 +30,20 @@ export function currentUser(): string {
 
 /** Fetches and validates a JSON response. Shape mismatches fail loudly instead of rendering partial data. */
 /** Headers for every API call. Bearer token in oidc mode; the demo header only in dev mode. */
-export function requestHeaders(workspaceId = "ws-demo"): Record<string, string> {
+const WORKSPACE_KEY = "ghostline.workspace";
+export function selectedWorkspace(): string {
+  return sessionStorage.getItem(WORKSPACE_KEY) ?? "ws-demo";
+}
+export function setSelectedWorkspace(id: string): void {
+  sessionStorage.setItem(WORKSPACE_KEY, id);
+}
+
+export const WorkspacesSchema = z.object({
+  items: z.array(z.object({ workspaceId: z.string(), role: z.string() })),
+  total: z.number(),
+});
+
+export function requestHeaders(workspaceId = selectedWorkspace()): Record<string, string> {
   const headers: Record<string, string> = { accept: "application/json", "x-ghostline-workspace": workspaceId };
   if (authMode() === "oidc") {
     const token = accessToken();
@@ -217,7 +230,7 @@ export const SessionRolesSchema = SessionSchema;
 /** Sends a mutating request. Errors keep the API's error code and message for display. */
 export async function apiSend<T extends z.ZodTypeAny>(method: "POST" | "PUT", path: string, body: unknown, schema: T): Promise<z.infer<T>> {
   // Only declare a JSON body when there is one. An empty body with a JSON content type is rejected by the API.
-  const headers: Record<string, string> = { accept: "application/json", "x-ghostline-user": currentUser() };
+  const headers: Record<string, string> = requestHeaders();
   if (body !== undefined) headers["content-type"] = "application/json";
   const res = await fetch(`${API_BASE}${path}`, {
     method,

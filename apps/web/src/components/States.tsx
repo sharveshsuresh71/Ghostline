@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { ApiError } from "../lib/api";
+import { authMode } from "../lib/auth";
+import { Link } from "react-router-dom";
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
@@ -32,6 +34,11 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
       <p className="mt-1 text-sm text-red-300/90">
         {unauthorized ? "Select a development user in the header. Production requires a real identity provider." : message}
       </p>
+      {unauthorized && authMode() === "oidc" && (
+        <Link to="/sign-in?reason=unauthorized" className="mt-3 inline-block rounded-md border border-red-800 px-3 py-1 text-sm hover:bg-red-900/40">
+          Sign in again
+        </Link>
+      )}
       {retry && (
         <button onClick={retry} className="mt-3 rounded-md border border-red-800 px-3 py-1 text-sm hover:bg-red-900/40">
           Retry

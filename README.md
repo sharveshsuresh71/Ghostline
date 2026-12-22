@@ -68,3 +68,8 @@ The exact results of the last full run are recorded in [`DEVELOPMENT_STATUS.md`]
 ## Licence
 
 Apache License 2.0. See [`LICENSE`](LICENSE).
+
+
+## Web sign-in (production)
+
+Set `VITE_AUTH_MODE=oidc`, `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID` and `VITE_API_BASE_URL` in the web build environment. See `apps/web/.env.production.example`. Register `<web-origin>/auth/callback` as an allowed redirect URI at the identity provider. The development identity header is refused in production builds.

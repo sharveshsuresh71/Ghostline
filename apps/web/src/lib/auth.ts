@@ -88,6 +88,7 @@ function emit() {
 export function currentSession(): Session | null {
   if (current && Date.now() >= current.expiresAt - 30_000) {
     current = null;
+    sessionStorage.setItem("ghostline.lastReason", "expired");
     emit();
   }
   return current;
@@ -165,6 +166,7 @@ export function subjectOf(jwt: string): string {
 }
 
 export function signOut(): void {
+  sessionStorage.removeItem("ghostline.lastReason");
   current = null;
   sessionStorage.removeItem(PENDING_KEY);
   emit();
